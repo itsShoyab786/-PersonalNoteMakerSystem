@@ -1,0 +1,58 @@
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Note.API.Helper;
+using Notes.Core.Dtos;
+using Notes.Core.Interfaces.Services;
+
+namespace Note.API.Controllers
+{
+    [ApiController]
+    [Authorize]
+    [Route("api/[controller]")]
+    public class NoteController : ControllerBase
+    {
+        private readonly INoteService _noteService;
+
+        public NoteController(INoteService noteService)
+        {
+            _noteService = noteService;
+        }
+
+        [HttpPost]
+        [Route("create")]
+        public async Task<IActionResult> Create(NoteRequest model)
+        {
+            var userId = CurrentUser.GetUserId(User);
+            var result = await _noteService.CreateNote(model, userId);
+            return Ok(result);
+        }
+
+        [HttpGet]
+        [Route("getAll")]
+        public async Task<IActionResult> GetAll()
+        {
+            var userId = CurrentUser.GetUserId(User);
+            var result = await _noteService.GetUserNotesAsync(userId);
+            return Ok(result);
+
+        }
+
+        [Route("update/{id}")]
+        [HttpPut]
+        public async Task<IActionResult> Update(int noteId, NoteRequest model)
+        {
+            var userId = CurrentUser.GetUserId(User);
+            await _noteService.UpdateNote(userId, noteId, model);
+            return Ok("Updated");
+        }
+
+        [Route("delete/{id}")]
+        [HttpDelete]
+        public async Task<IActionResult> Delete(int noteId)
+        {
+            var userId = CurrentUser.GetUserId(User);
+            await _noteService.DeleteAsync(noteId, userId);
+            return Ok("Deleted");
+        }
+    }
+}

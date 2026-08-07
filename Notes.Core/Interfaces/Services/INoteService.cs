@@ -1,0 +1,14 @@
+﻿using Notes.Core.Dtos;
+
+namespace Notes.Core.Interfaces.Services
+{
+    public interface INoteService
+    {
+        Task<IEnumerable<NoteResponseDto>> GetUserNotesAsync(int userId);
+        Task<NoteResponseDto> CreateNote(NoteRequest model, int userId);
+        Task UpdateNote(int userId, int noteId, NoteRequest request);
+        Task DeleteAsync(int userId, int noteId);
+
+
+    }
+}
