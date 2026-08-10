@@ -1,4 +1,4 @@
-﻿namespace Notes.Core.Dtos
+﻿namespace Notes.Core.Dtos.RequestDtos
 {
     public class VerifyOtpRequest
     {

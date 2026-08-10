@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Notes.Core.Dtos;
+using Notes.Core.Dtos.RequestDtos;
 using Notes.Core.Interfaces.Services;
 
 namespace Note.API.Controllers
@@ -39,6 +39,16 @@ namespace Note.API.Controllers
             return Ok(new
             {
                 token
+            });
+        }
+
+        [HttpPost("forgot-password")]
+        public async Task<IActionResult> ForgotPassword(ForgotPasswordRequestDto request)
+        {
+            var result = await _authService.ForgotPassword(request);
+            return Ok(new
+            {
+                message = result
             });
         }
 

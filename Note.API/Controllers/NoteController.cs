@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Note.API.Helper;
-using Notes.Core.Dtos;
+using Notes.Core.Dtos.RequestDtos;
 using Notes.Core.Interfaces.Services;
 
 namespace Note.API.Controllers

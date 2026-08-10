@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
-using Notes.Core.Dtos;
+using Notes.Core.Dtos.RequestDtos;
+using Notes.Core.Dtos.ResponseDtos;
 using Notes.Core.Entities;
 
 namespace Notes.Core.Mapping

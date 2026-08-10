@@ -1,4 +1,5 @@
-﻿using Notes.Core.Dtos;
+﻿using Notes.Core.Dtos.RequestDtos;
+using Notes.Core.Dtos.ResponseDtos;
 
 namespace Notes.Core.Interfaces.Services
 {

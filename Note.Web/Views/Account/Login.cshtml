@@ -67,18 +67,13 @@
                                 <input type="checkbox" />
                                 Remember me
                             </div>
-
-                            <a href="#">
+                            <a asp-controller="Account" asp-action="ForgotPassword">
                                 Forgot Password?
                             </a>
-
                         </div>
 
-                        <button type="submit"
-                                class="btn btn-primary btn-lg w-100 rounded-3">
-
+                        <button type="submit" class="btn btn-primary btn-lg w-100 rounded-3">
                             Login
-
                         </button>
                     </form>
 
@@ -88,10 +83,7 @@
                             Don't have an account?
                         </p>
 
-                        <a asp-controller="Account"
-                           asp-action="Register"
-                           class="btn btn-outline-primary">
-
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-outline-primary">
                             Create Account
                         </a>
                     </div>

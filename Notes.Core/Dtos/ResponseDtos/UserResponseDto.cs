@@ -1,4 +1,4 @@
-﻿namespace Notes.Core.Dtos
+﻿namespace Notes.Core.Dtos.ResponseDtos
 {
     public class UserResponseDto
     {

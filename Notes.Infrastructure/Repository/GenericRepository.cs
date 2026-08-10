@@ -44,7 +44,7 @@ namespace Notes.Infrastructure.Repository
 
         public async Task<T?> GetByEmailAsync(string email)
         {
-            return await _dbSet.FindAsync(email);
+            return await _dbSet.FirstOrDefaultAsync(e => EF.Property<string>(e, "Email") == email);
         }
 
         public async Task<IEnumerable<UserNote?>> GetByUserIdAsync(int userId)

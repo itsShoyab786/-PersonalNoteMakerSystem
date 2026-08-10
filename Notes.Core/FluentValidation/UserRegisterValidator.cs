@@ -1,5 +1,5 @@
 ﻿using FluentValidation;
-using Notes.Core.Dtos;
+using Notes.Core.Dtos.RequestDtos;
 
 
 namespace Notes.Core.FluentValidation

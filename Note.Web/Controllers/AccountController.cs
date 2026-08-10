@@ -54,5 +54,48 @@ namespace Note.Web.Controllers
             return RedirectToAction("Index", "Notes");
         }
 
+        [HttpGet]
+        public IActionResult ForgotPassword()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var result = await _api.PostAsync<ApiResponse<object>>("account/forgot-password", model);
+            TempData["Success"] = "If the email exists, a password reset link has been sent.";
+
+            return RedirectToAction("Login");
+        }
+
+        [HttpGet]
+        public IActionResult ResetPassword(string email, string token)
+        {
+            var model = new ResetPasswordViewModel
+            {
+                Email = email,
+                Token = token
+            };
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var result = await _api.PostAsync<ApiResponse<object>>("account/reset-password", model);
+            TempData["Success"] = "Your password has been reset successfully.";
+            return RedirectToAction("Login");
+        }
     }
 }
