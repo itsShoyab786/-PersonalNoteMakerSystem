@@ -8,7 +8,6 @@ namespace Notes.Core.Interfaces.Services
         Task<NoteResponseDto> CreateNote(NoteRequest model, int userId);
         Task UpdateNote(int userId, int noteId, NoteRequest request);
         Task DeleteAsync(int userId, int noteId);
-
-
+        Task<IEnumerable<NoteResponseDto>> Search(string keyword, int userId);
     }
 }

@@ -6,6 +6,6 @@ namespace Notes.Core.Interfaces.Services
     {
         Task<UserResponseDto> Register(RegisterRequest model);
         Task<string> LoginAsync(LoginRequest request);
-        Task<LoginResponse> VerifyOtpAsync(VerifyOtpRequest request);
+        Task<string> VerifyOtpAsync(VerifyOtpRequest request);
     }
 }

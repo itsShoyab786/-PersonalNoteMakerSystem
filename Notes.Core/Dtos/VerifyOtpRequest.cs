@@ -2,7 +2,7 @@
 {
     public class VerifyOtpRequest
     {
-        public int UserId { get; set; }
-        public string OTP { get; set; } = string.Empty;
+        public string Email { get; set; }
+        public string OTP { get; set; }
     }
 }

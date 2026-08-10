@@ -14,5 +14,9 @@
         // Navigation Property
         public ICollection<UserNote> Notes { get; set; } = new List<UserNote>();
         public ICollection<UserOtp> UserOtps { get; set; } = new List<UserOtp>();
+
+        // OTP
+        public string? LoginOtp { get; set; }
+        public DateTime? OtpExpiry { get; set; }
     }
 }

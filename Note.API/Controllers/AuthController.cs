@@ -32,5 +32,15 @@ namespace Note.API.Controllers
                 token
             });
         }
+        [HttpPost("verify-otp")]
+        public async Task<IActionResult> VerifyOtp(VerifyOtpRequest model)
+        {
+            var token = await _authService.VerifyOtpAsync(model);
+            return Ok(new
+            {
+                token
+            });
+        }
+
     }
 }

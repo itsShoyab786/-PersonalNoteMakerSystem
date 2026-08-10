@@ -2,6 +2,7 @@
 using Notes.Core.Entities;
 using Notes.Core.Interfaces.Repository;
 using Notes.Infrastructure.Data;
+using System.Linq.Expressions;
 
 namespace Notes.Infrastructure.Repository
 {
@@ -49,6 +50,11 @@ namespace Notes.Infrastructure.Repository
         public async Task<IEnumerable<UserNote?>> GetByUserIdAsync(int userId)
         {
             return await _context.Notes.Where(n => n.UserId == userId).ToListAsync();
+        }
+
+        public async Task<IEnumerable<T>> FindAsync(Expression<Func<T, bool>> predicate)
+        {
+            return await _dbSet.Where(predicate).ToListAsync();
         }
     }
 }

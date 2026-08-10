@@ -60,7 +60,12 @@ namespace Note.API.Services
             }
             _unitOfWork.Notes.Delete(note);
             await _unitOfWork.SaveAsync();
+        }
 
+        public async Task<IEnumerable<NoteResponseDto>> Search(string keyword, int userId)
+        {
+            var notes = await _unitOfWork.Notes.FindAsync(x => x.UserId == userId && x.Title.Contains(keyword));
+            return _mapper.Map<IEnumerable<NoteResponseDto>>(notes);
         }
     }
 }

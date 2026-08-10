@@ -1,0 +1,76 @@
+﻿@using Note.Web.Models
+@model List<NoteViewModel>
+
+<h2>
+    My Notes
+</h2>
+
+<a asp-action="Create"
+   class="btn btn-success">
+    Create Note
+</a>
+
+<!-- Search Form -->
+<form method="get"
+      asp-action="Index"
+      class="mt-3">
+
+    <input name="search"
+           class="form-control"
+           placeholder="Search notes" />
+
+    <button class="btn btn-primary mt-2">
+        Search
+    </button>
+
+</form>
+
+<table class="table">
+
+    <tr>
+
+        <th>
+            Title
+        </th>
+
+        <th>
+            Description
+        </th>
+
+        <th>
+            Action
+        </th>
+
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+
+            <td>
+                @item.Title
+            </td>
+
+            <td>
+                @item.Description
+            </td>
+
+            <td>
+                <a asp-action="Edit"
+                   asp-route-id="@item.Id"
+                   class="btn btn-warning">
+
+                    Edit
+
+                </a>
+
+                <a asp-action="Delete"
+                   asp-route-id="@item.Id"
+                   class="btn btn-danger">
+
+                    Delete
+                </a>
+            </td>
+        </tr>
+    }
+</table>

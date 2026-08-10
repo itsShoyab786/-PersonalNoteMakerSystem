@@ -1,0 +1,47 @@
+﻿@model Note.Web.Models.OtpViewModel
+
+
+<div class="container">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-5">
+
+            <div class="card shadow p-4">
+
+
+                <h3 class="text-center">
+                    Verify OTP
+                </h3>
+
+                <form asp-action="VerifyOtp" method="post">
+
+                    <div class="mb-3">
+                        <label>Email</label>
+
+                        <input asp-for="Email"
+                               class="form-control" />
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label>
+                            OTP
+                        </label>
+                        
+                        <input asp-for="OTP"
+                               class="form-control"
+                               placeholder="Enter OTP" />
+
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-primary w-100">
+
+                        Verify
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

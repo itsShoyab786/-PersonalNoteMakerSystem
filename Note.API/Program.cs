@@ -1,7 +1,10 @@
+using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
 using Note.API.Middleware;
 using Note.API.Services;
+using Notes.Core.FluentValidation;
 using Notes.Core.Interfaces.Services;
 using Notes.Core.Mapping;
 using Notes.Infrastructure.DependencyInjections;
@@ -9,6 +12,8 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddValidatorsFromAssembly(typeof(UserRegisterValidator).Assembly);
+builder.Services.AddValidatorsFromAssembly(typeof(CreateNoteValidator).Assembly);
 // Add services to the container.
 
 builder.Services.AddControllers();
@@ -18,7 +23,37 @@ builder.Services.AddScoped<IJwtService, JwtService>();
 builder.Services.AddScoped<INoteService, NoteService>();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition(
+      "Bearer",
+    new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.ApiKey,
+        Scheme = "Bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Enter JWT token"
+    });
+
+    options.AddSecurityRequirement(
+    new OpenApiSecurityRequirement
+    {
+        {
+          new OpenApiSecurityScheme
+          {
+              Reference =
+              new OpenApiReference
+              {
+                   Type = ReferenceType.SecurityScheme,
+                   Id="Bearer"
+              }
+          },
+          new string[]{}
+        }
+    });
+});
 
 builder.Services.AddAuthentication(
 options =>
