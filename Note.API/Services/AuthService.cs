@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Notes.Core.Common;
 using Notes.Core.Dtos.RequestDtos;
 using Notes.Core.Dtos.ResponseDtos;
 using Notes.Core.Entities;
@@ -40,20 +41,25 @@ namespace Note.API.Services
             return _mapper.Map<UserResponseDto>(user);
         }
 
-        public async Task<string> LoginAsync(LoginRequest model)
+        public async Task<ApiResponse<LoginResponse>> LoginAsync(LoginRequest model)
         {
+            var apiResponse = new ApiResponse<LoginResponse>();
             var user = (await _unitOfWork.Users.FindAsync(x => x.Email == model.Email)).FirstOrDefault();
 
             if (user == null)
             {
-                return "Invalid email or password.";
+                apiResponse.Success = false;
+                apiResponse.Message = "Invalid email or password.";
+                return apiResponse;
             }
 
             // Check account lock
             if (user.LockoutEnd.HasValue && user.LockoutEnd.Value > DateTime.UtcNow)
             {
                 var remaining = user.LockoutEnd.Value - DateTime.UtcNow;
-                return $"Account is locked. Try again after " + $"{Math.Ceiling(remaining.TotalMinutes)} minutes.";
+                apiResponse.Success = false;
+                apiResponse.Message = $"Account is locked. Try again after {Math.Ceiling(remaining.TotalMinutes)} minutes.";
+                return apiResponse;
             }
 
             // If previous lock expired
@@ -75,46 +81,91 @@ namespace Note.API.Services
                     user.FailedLoginAttempts = 0;
                     _unitOfWork.Users.Update(user);
                     await _unitOfWork.SaveAsync();
-                    return "Account locked for 10 minutes " + "because of 3 failed login attempts.";
+
+                    apiResponse.Success = false;
+                    apiResponse.Message = "Account locked for 10 minutes because of 3 failed login attempts.";
+                    return apiResponse;
                 }
 
                 _unitOfWork.Users.Update(user);
                 await _unitOfWork.SaveAsync();
                 var attemptsLeft = 3 - user.FailedLoginAttempts;
-                return $"Invalid email or password. " + $"{attemptsLeft} attempt(s) remaining.";
+
+                apiResponse.Success = false;
+                apiResponse.Message = $"Invalid email or password. {attemptsLeft} attempt(s) remaining.";
+                return apiResponse;
             }
 
             // Successful login
             user.FailedLoginAttempts = 0;
             user.LockoutEnd = null;
+
+            // Generate OTP
+            var otp = GenerateOtp();
+            user.LoginOtp = otp;
+            user.OtpExpiry = DateTime.UtcNow.AddMinutes(5);
+
             _unitOfWork.Users.Update(user);
             await _unitOfWork.SaveAsync();
 
+            await _emailService.SendOtpAsync(user.Email, otp);
             // Generate JWT here
             var token = _jwtService.GenerateToken(user.Id, user.Email);
-            return token;
+            apiResponse.Success = true;
+            apiResponse.Data = new LoginResponse { Token = token };
+            return apiResponse;
         }
 
-        public async Task<string> VerifyOtpAsync(VerifyOtpRequest model)
+        public async Task<ApiResponse<LoginResponse>> VerifyOtpAsync(VerifyOtpRequest model)
         {
-            var user = (await _unitOfWork.Users.GetAllAsync()).FirstOrDefault(x => x.Email == model.Email);
-
+            var user = (await _unitOfWork.Users.FindAsync(x => x.Email == model.Email)).FirstOrDefault();
             if (user == null)
-                throw new Exception("User not found");
+            {
+                return ApiResponse<LoginResponse>.ErrorResponse("Invalid OTP.");
+            }
 
+            // Check OTP exists
+            if (string.IsNullOrEmpty(user.LoginOtp))
+            {
+                return ApiResponse<LoginResponse>.ErrorResponse("OTP not found. Please request a new OTP.");
+            }
+
+            // Check OTP expiry
+            if (!user.OtpExpiry.HasValue || user.OtpExpiry.Value <= DateTime.UtcNow)
+            {
+                user.LoginOtp = null;
+                user.OtpExpiry = null;
+                _unitOfWork.Users.Update(user);
+                await _unitOfWork.SaveAsync();
+                return ApiResponse<LoginResponse>.ErrorResponse("OTP has expired. Please request a new OTP.");
+            }
+
+            // Check OTP
             if (user.LoginOtp != model.OTP)
-                throw new Exception("Invalid OTP");
+            {
+                user.FailedLoginAttempts++;
+                _unitOfWork.Users.Update(user);
+                await _unitOfWork.SaveAsync();
+                return ApiResponse<LoginResponse>.ErrorResponse("Invalid OTP.");
+            }
 
-            if (user.OtpExpiry < DateTime.UtcNow)
-                throw new Exception("OTP expired");
-
+            // OTP is valid
             user.LoginOtp = null;
             user.OtpExpiry = null;
-
+            user.FailedLoginAttempts = 0;
             _unitOfWork.Users.Update(user);
-
             await _unitOfWork.SaveAsync();
-            return _jwtService.GenerateToken(user.Id, user.Email);
+
+            // Generate final JWT
+            var token = _jwtService.GenerateToken(user.Id, user.Email);
+            return ApiResponse<LoginResponse>.SuccessResponse(
+                new LoginResponse
+                {
+                    Token = token,
+                    Expiry = DateTime.UtcNow.AddMinutes(30)
+                },
+                "OTP verified successfully.",
+                true);
         }
 
         public async Task<string> ForgotPassword(ForgotPasswordRequestDto model)
@@ -178,5 +229,13 @@ namespace Note.API.Services
             await _unitOfWork.SaveAsync();
             return "Password has been reset successfully.";
         }
+
+
+        #region private methods
+        private string GenerateOtp()
+        {
+            return RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
+        }
+        #endregion
     }
 }

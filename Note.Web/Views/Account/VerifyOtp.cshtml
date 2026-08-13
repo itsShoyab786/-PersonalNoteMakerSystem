@@ -1,47 +1,37 @@
-﻿@model Note.Web.Models.OtpViewModel
+﻿@model OtpViewModel
 
+@{
+    ViewData["Title"] = "Verify OTP";
+}
 
-<div class="container">
+<h2>Verify OTP</h2>
 
-    <div class="row justify-content-center">
+<p>
+    An OTP has been sent to:
+    <strong>@Model.Email</strong>
+</p>
 
-        <div class="col-md-5">
+<form asp-controller="Account" asp-action="VerifyOtp" method="post">
 
-            <div class="card shadow p-4">
+    <input type="hidden" asp-for="Email" />
 
+    <div class="mb-3">
+        <label asp-for="Otp"
+               class="form-label">
+            Enter OTP
+        </label>
 
-                <h3 class="text-center">
-                    Verify OTP
-                </h3>
+        <input asp-for="Otp"
+               class="form-control"
+               maxlength="6"
+               autocomplete="one-time-code" />
 
-                <form asp-action="VerifyOtp" method="post">
-
-                    <div class="mb-3">
-                        <label>Email</label>
-
-                        <input asp-for="Email"
-                               class="form-control" />
-                    </div>
-
-                    <div class="mb-3">
-
-                        <label>
-                            OTP
-                        </label>
-                        
-                        <input asp-for="OTP"
-                               class="form-control"
-                               placeholder="Enter OTP" />
-
-                    </div>
-
-                    <button type="submit"
-                            class="btn btn-primary w-100">
-
-                        Verify
-                    </button>
-                </form>
-            </div>
-        </div>
+        <span asp-validation-for="Otp"
+              class="text-danger">
+        </span>
     </div>
-</div>
+
+    <button type="submit" class="btn btn-primary">
+        Verify OTP
+    </button>
+</form>

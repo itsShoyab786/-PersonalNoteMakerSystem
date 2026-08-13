@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Note.Web.Models;
 using Note.Web.Services;
 
@@ -19,9 +20,10 @@ namespace Note.Web.Controllers
         }
 
         [HttpPost]
+        [AllowAnonymous]
         public async Task<IActionResult> Register(RegisterViewModel model)
         {
-            await _api.PostAsync<object>("account/register", model);
+            await _api.PostAsync<object>("auth/register", model, requiresAuth: false);
             return RedirectToAction("Login");
 
         }
@@ -33,10 +35,15 @@ namespace Note.Web.Controllers
         }
 
         [HttpPost]
+        [AllowAnonymous]
         public async Task<IActionResult> Login(LoginViewModel model)
         {
-            var result = await _api.PostAsync<LoginResponse>("account/login", model);
-            HttpContext.Session.SetString("Token", result.Token);
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var result = await _api.PostAsync<LoginResponse>("auth/login", model, requiresAuth: false);
             return RedirectToAction("VerifyOtp", new { email = model.Email });
         }
 
@@ -46,11 +53,28 @@ namespace Note.Web.Controllers
             return RedirectToAction("Login");
         }
 
+        [HttpGet]
+        [AllowAnonymous]
+        public IActionResult VerifyOtp(string email)
+        {
+            var model = new OtpViewModel
+            {
+                Email = "mujahidmohammad730@gmail.com"
+            };
+
+            return View(model);
+        }
+
         [HttpPost]
+        [AllowAnonymous]
         public async Task<IActionResult> VerifyOtp(OtpViewModel model)
         {
-            var result = await _api.PostAsync<LoginResponse>("account/verify-otp", model);
-            HttpContext.Session.SetString("Token", result.Token);
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+            var result = await _api.PostAsync<LoginResponse>("auth/verify-otp", model, requiresAuth: false);
+            HttpContext.Session.SetString("Token", result!.Token);
             return RedirectToAction("Index", "Notes");
         }
 

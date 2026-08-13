@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Note.API.Helper;
+using Notes.Core.Common;
 using Notes.Core.Dtos.RequestDtos;
+using Notes.Core.Dtos.ResponseDtos;
 using Notes.Core.Interfaces.Services;
 
 namespace Note.API.Controllers
@@ -24,7 +26,12 @@ namespace Note.API.Controllers
         {
             var userId = CurrentUser.GetUserId(User);
             var result = await _noteService.CreateNote(model, userId);
-            return Ok(result);
+            return Ok(new ApiResponse<NoteResponseDto>
+            {
+                Success = true,
+                Message = "Note created successfully.",
+                Data = result
+            });
         }
 
         [HttpGet]
@@ -33,8 +40,12 @@ namespace Note.API.Controllers
         {
             var userId = CurrentUser.GetUserId(User);
             var result = await _noteService.GetUserNotesAsync(userId);
-            return Ok(result);
-
+            return Ok(new ApiResponse<IEnumerable<NoteResponseDto>>
+            {
+                Success = true,
+                Message = "Notes retrieved successfully.",
+                Data = result
+            });
         }
 
         [Route("update/{id}")]
@@ -43,7 +54,12 @@ namespace Note.API.Controllers
         {
             var userId = CurrentUser.GetUserId(User);
             await _noteService.UpdateNote(userId, noteId, model);
-            return Ok("Updated");
+            return Ok(new ApiResponse<string>
+            {
+                Success = true,
+                Message = "Note updated successfully.",
+                Data = "Updated"
+            });
         }
 
         [Route("delete/{id}")]
@@ -52,7 +68,12 @@ namespace Note.API.Controllers
         {
             var userId = CurrentUser.GetUserId(User);
             await _noteService.DeleteAsync(noteId, userId);
-            return Ok("Deleted");
+            return Ok(new ApiResponse<string>
+            {
+                Success = true,
+                Message = "Note deleted successfully.",
+                Data = "Deleted"
+            });
         }
     }
 }

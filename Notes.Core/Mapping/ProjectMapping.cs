@@ -5,12 +5,13 @@ using Notes.Core.Entities;
 
 namespace Notes.Core.Mapping
 {
-    public class MappingProfile : Profile
+    public class ProjectMapping : Profile
     {
-        public MappingProfile()
+        public ProjectMapping()
         {
             CreateMap<RegisterRequest, User>();
             CreateMap<User, RegisterRequest>();
+            CreateMap<User, UserResponseDto>();
             CreateMap<UserNote, NoteResponseDto>();
         }
     }

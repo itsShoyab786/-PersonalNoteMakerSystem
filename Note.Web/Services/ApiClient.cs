@@ -1,4 +1,5 @@
-﻿using Note.Web.Models;
+﻿using Note.Web.Handlers;
+using Note.Web.Models;
 
 namespace Note.Web.Services
 {
@@ -15,16 +16,24 @@ namespace Note.Web.Services
             return response.Data;
         }
 
-        public async Task<T?> PostAsync<T>(string url, object data)
+        public async Task<T?> PostAsync<T>(string url, object data, bool requiresAuth = true)
         {
-            var result = await _client.PostAsJsonAsync(url, data);
+            var request = new HttpRequestMessage(HttpMethod.Post, url)
+            {
+                Content = JsonContent.Create(data)
+            };
 
+            if (!requiresAuth)
+            {
+                request.Options.Set(JwtAuthenticationHandler.SkipAuthenticationKey, true);
+            }
+
+            var result = await _client.SendAsync(request);
             if (!result.IsSuccessStatusCode)
             {
                 var error = await result.Content.ReadFromJsonAsync<ApiResponse<object>>();
                 throw new Exception(error.Message);
             }
-
             var response = await result.Content.ReadFromJsonAsync<ApiResponse<T>>();
             return response.Data;
         }

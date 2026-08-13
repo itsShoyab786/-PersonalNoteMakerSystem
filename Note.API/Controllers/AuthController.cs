@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Notes.Core.Common;
 using Notes.Core.Dtos.RequestDtos;
+using Notes.Core.Dtos.ResponseDtos;
 using Notes.Core.Interfaces.Services;
 
 namespace Note.API.Controllers
@@ -19,27 +21,30 @@ namespace Note.API.Controllers
         public async Task<IActionResult> Register(RegisterRequest model)
         {
             var result = await _authService.Register(model);
-            return Ok(result);
+            return Ok(new ApiResponse<UserResponseDto>
+            {
+                Success = true,
+                Message = "Registration successful",
+                Data = result
+            });
         }
 
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginRequest model)
         {
-            var token = await _authService.LoginAsync(model);
-
-            return Ok(new
-            {
-                token
-            });
+            var response = await _authService.LoginAsync(model);
+            return Ok(response);
         }
         [HttpPost("verify-otp")]
         public async Task<IActionResult> VerifyOtp(VerifyOtpRequest model)
         {
-            var token = await _authService.VerifyOtpAsync(model);
-            return Ok(new
+            var response = await _authService.VerifyOtpAsync(model);
+
+            if (!response.Success)
             {
-                token
-            });
+                return BadRequest(response);
+            }
+            return Ok(response);
         }
 
         [HttpPost("forgot-password")]
