@@ -215,11 +215,13 @@
                     Manage your thoughts, ideas and important information.
                 </p>
             </div>
-
-            <a asp-action="Create"
-               class="btn btn-success create-btn">
-                + Create Note
-            </a>
+            @if (Model != null && Model.Any())
+            {
+                <a asp-action="Create"
+                   class="btn btn-success create-btn">
+                    + Create Note
+                </a>
+            }
 
         </div>
 

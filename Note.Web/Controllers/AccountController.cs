@@ -90,6 +90,26 @@ namespace Note.Web.Controllers
             return RedirectToAction("Index", "Notes");
         }
 
+        [HttpPost]
+        [AllowAnonymous]
+        public async Task<IActionResult> ResendOtp(string email)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                TempData["Error"] = "Email address is required.";
+                return RedirectToAction(nameof(Login));
+            }
+
+            var result = await _api.PostAsync<ApiResponse<object>>("auth/resend-otp", new { Email = email }, requiresAuth: false);
+            if (!result.Success)
+            {
+                TempData["Error"] = result.Message ?? "Unable to resend OTP.";
+                return RedirectToAction(nameof(VerifyOtp), new { email });
+            }
+            TempData["Success"] = "A new OTP has been sent to your email.";
+            return RedirectToAction(nameof(VerifyOtp), new { email });
+        }
+
         [HttpGet]
         public IActionResult ForgotPassword()
         {

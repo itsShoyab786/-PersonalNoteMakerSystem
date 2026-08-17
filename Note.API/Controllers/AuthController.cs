@@ -48,6 +48,15 @@ namespace Note.API.Controllers
             return Ok(response);
         }
 
+        [HttpPost("resend-otp")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ResendOtp(ResendOtpRequest request)
+        {
+
+            var response = await _authService.ResendOtp(request);
+            return Ok(response);
+        }
+
         [HttpPost("forgot-password")]
         public async Task<IActionResult> ForgotPassword(ForgotPasswordRequestDto request)
         {

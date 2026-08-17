@@ -170,23 +170,6 @@ namespace Note.API.Services
                 true);
         }
 
-        //public async Task<string> ForgotPassword(ForgotPasswordRequestDto model)
-        //{
-        //    var user = (await _unitOfWork.Users.FindAsync(x => x.Email == model.Email)).FirstOrDefault();
-        //    if (user == null)
-        //    {
-        //        return "If an account exists with this email address, you will receive a password reset link shortly.";
-        //    }
-
-        //    var token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
-        //    user.PasswordResetToken = token;
-        //    user.PasswordResetTokenExpiry = DateTime.UtcNow.AddMinutes(15);
-
-        //    _unitOfWork.Users.Update(user);
-
-        //    await _unitOfWork.SaveAsync();
-        //    return "Password reset token generated.";
-        //}
         public async Task<string> ForgotPassword(ForgotPasswordRequestDto model)
         {
             var user = (await _unitOfWork.Users.FindAsync(x => x.Email == model.Email)).FirstOrDefault();
@@ -255,11 +238,44 @@ namespace Note.API.Services
         }
 
 
+        public async Task<ApiResponse<LoginResponse>> ResendOtp(ResendOtpRequest request)
+        {
+            var apiResponse = new ApiResponse<LoginResponse>();
+            var user = (await _unitOfWork.Users.FindAsync(x => x.Email == request.Email)).FirstOrDefault();
+
+            if (user == null)
+            {
+                apiResponse.Success = false;
+                apiResponse.Message = "Invalid email or password.";
+                return apiResponse;
+            }
+
+            user.FailedLoginAttempts = 0;
+            user.LockoutEnd = null;
+
+            // Generate OTP
+            var otp = GenerateOtp();
+            user.LoginOtp = otp;
+            user.OtpExpiry = DateTime.UtcNow.AddMinutes(5);
+
+            _unitOfWork.Users.Update(user);
+            await _unitOfWork.SaveAsync();
+
+            await _emailService.SendOtpAsync(user.Email, otp);
+            // Generate JWT here
+            var token = _jwtService.GenerateToken(user.Id, user.Email);
+            apiResponse.Success = true;
+            apiResponse.Data = new LoginResponse { Token = token };
+            return apiResponse;
+
+        }
+
         #region private methods
         private string GenerateOtp()
         {
             return RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
         }
+
         #endregion
     }
 }

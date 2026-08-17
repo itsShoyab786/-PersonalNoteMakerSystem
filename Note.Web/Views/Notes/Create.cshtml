@@ -13,6 +13,9 @@
         </label>
 
         <input asp-for="Title" class="form-control" placeholder="Enter title" />
+        <span asp-validation-for="Title"
+              class="text-danger">
+        </span>
     </div><br />
 
     <div>
@@ -21,6 +24,9 @@
         </label>
 
         <textarea asp-for="Description" class="form-control" placeholder="Enter description"></textarea>
+        <span asp-validation-for="Description" 
+            class="text-danger">
+        </span>
 
     </div><br />
 

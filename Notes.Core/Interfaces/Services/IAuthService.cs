@@ -11,5 +11,6 @@ namespace Notes.Core.Interfaces.Services
         Task<ApiResponse<LoginResponse>> VerifyOtpAsync(VerifyOtpRequest request);
         Task<string> ForgotPassword(ForgotPasswordRequestDto model);
         Task<string> ResetPassword(ResetPasswordRequestDto model);
+        Task<ApiResponse<LoginResponse>> ResendOtp(ResendOtpRequest request);
     }
 }

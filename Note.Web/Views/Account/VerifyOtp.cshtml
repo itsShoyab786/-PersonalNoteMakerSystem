@@ -4,34 +4,205 @@
     ViewData["Title"] = "Verify OTP";
 }
 
-<h2>Verify OTP</h2>
+<style>
+    body {
+        background: #f4f7fb;
+    }
 
-<p>
-    An OTP has been sent to:
-    <strong>@Model.Email</strong>
-</p>
+    .otp-wrapper {
+        min-height: 85vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 30px 15px;
+    }
 
-<form asp-controller="Account" asp-action="VerifyOtp" method="post">
+    .otp-card {
+        width: 100%;
+        max-width: 450px;
+        background: #ffffff;
+        border-radius: 18px;
+        padding: 40px;
+        box-shadow: 0 10px 35px rgba(0, 0, 0, 0.08);
+    }
 
-    <input type="hidden" asp-for="Email" />
+    .otp-icon {
+        width: 70px;
+        height: 70px;
+        margin: 0 auto 20px;
+        border-radius: 50%;
+        background: #e8f1ff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+    }
 
-    <div class="mb-3">
-        <label asp-for="Otp"
-               class="form-label">
-            Enter OTP
-        </label>
+    .otp-title {
+        text-align: center;
+        font-weight: 700;
+        color: #212529;
+        margin-bottom: 10px;
+    }
 
-        <input asp-for="Otp"
-               class="form-control"
-               maxlength="6"
-               autocomplete="one-time-code" />
+    .otp-description {
+        text-align: center;
+        color: #6c757d;
+        margin-bottom: 30px;
+        line-height: 1.6;
+    }
 
-        <span asp-validation-for="Otp"
-              class="text-danger">
-        </span>
+    .email-text {
+        color: #0d6efd;
+        word-break: break-word;
+    }
+
+    .otp-input {
+        text-align: center;
+        font-size: 24px;
+        font-weight: 600;
+        letter-spacing: 8px;
+        padding: 12px;
+        border-radius: 10px;
+    }
+
+        .otp-input:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+        }
+
+    .verify-btn {
+        width: 100%;
+        padding: 12px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 16px;
+        margin-top: 15px;
+    }
+
+    .alert {
+        border-radius: 10px;
+    }
+
+    @@media (max-width: 576px) {
+        .otp-card {
+            padding: 30px 20px;
+        }
+
+        .otp-wrapper {
+            min-height: 80vh;
+        }
+    }
+</style>
+
+<div class="otp-wrapper">
+
+    <div class="otp-card">
+
+        <div class="otp-icon">
+            🔐
+        </div>
+
+        <h2 class="otp-title">
+            Verify OTP
+        </h2>
+
+        <p class="otp-description">
+            We've sent a 6-digit verification code to
+            <br />
+            <strong class="email-text">
+                @Model.Email
+            </strong>
+        </p>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show"
+                 role="alert">
+
+                @TempData["Success"]
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show"
+                 role="alert">
+
+                @TempData["Error"]
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+            </div>
+        }
+
+        <form asp-controller="Account"
+              asp-action="VerifyOtp"
+              method="post">
+
+            <input type="hidden"
+                   asp-for="Email" />
+
+            <div class="mb-3">
+
+                <label asp-for="Otp"
+                       class="form-label fw-semibold">
+                    Enter Verification Code
+                </label>
+
+                <input asp-for="Otp"
+                       class="form-control otp-input"
+                       maxlength="6"
+                       inputmode="numeric"
+                       autocomplete="one-time-code"
+                       placeholder="••••••" />
+
+                <span asp-validation-for="Otp"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+            <button type="submit"
+                    class="btn btn-primary verify-btn">
+
+                Verify OTP
+            </button>
+
+        </form>
+
+        <div class="text-center mt-4">
+            <small class="text-muted">
+                Didn't receive the code?
+
+                <form asp-controller="Account"
+                      asp-action="ResendOtp"
+                      method="post"
+                      class="d-inline">
+
+                    <input type="hidden"
+                           asp-for="Email" />
+
+                    <button type="submit"
+                            class="btn btn-link p-0 text-decoration-none fw-semibold">
+                        Resend OTP
+                    </button>
+
+                </form>
+            </small>
+        </div>
+
     </div>
 
-    <button type="submit" class="btn btn-primary">
-        Verify OTP
-    </button>
-</form>
+</div>
+
+@* @section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+} *@
