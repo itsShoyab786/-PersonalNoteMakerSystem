@@ -13,6 +13,7 @@ namespace Notes.Core.Mapping
             CreateMap<User, RegisterRequest>();
             CreateMap<User, UserResponseDto>();
             CreateMap<UserNote, NoteResponseDto>();
+            CreateMap<NoteRequest, UserNote>();
         }
     }
 }

@@ -53,7 +53,7 @@ namespace Note.API.Services
 
         public async Task DeleteAsync(int userId, int noteId)
         {
-            var note = (await _unitOfWork.Notes.GetAllAsync()).FirstOrDefault(x => x.Id == noteId && x.UserId == userId);
+            var note = (await _unitOfWork.Notes.FindAsync(x => x.Id == noteId && x.UserId == userId)).FirstOrDefault();
 
             if (note == null)
             {
@@ -67,6 +67,12 @@ namespace Note.API.Services
         {
             var notes = await _unitOfWork.Notes.FindAsync(x => x.UserId == userId && x.Title.Contains(keyword));
             return _mapper.Map<IEnumerable<NoteResponseDto>>(notes);
+        }
+
+        public async Task<NoteResponseDto> GetNoteByIdAsync(int noteId, int userId)
+        {
+            var note = (await _unitOfWork.Notes.FindAsync(x => x.Id == noteId && x.UserId == userId)).FirstOrDefault();
+            return _mapper.Map<NoteResponseDto>(note);
         }
     }
 }

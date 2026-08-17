@@ -15,13 +15,15 @@ namespace Note.API.Services
         private readonly IMapper _mapper;
         private readonly IJwtService _jwtService;
         private readonly IEmailService _emailService;
+        private readonly IConfiguration _configuration;
 
-        public AuthService(IUnitOfWork unitOfWork, IMapper mapper, IJwtService jwtService, IEmailService emailService)
+        public AuthService(IUnitOfWork unitOfWork, IMapper mapper, IJwtService jwtService, IEmailService emailService, IConfiguration configuration)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _jwtService = jwtService;
             _emailService = emailService;
+            _configuration = configuration;
         }
 
         public async Task<UserResponseDto> Register(RegisterRequest model)
@@ -168,25 +170,47 @@ namespace Note.API.Services
                 true);
         }
 
+        //public async Task<string> ForgotPassword(ForgotPasswordRequestDto model)
+        //{
+        //    var user = (await _unitOfWork.Users.FindAsync(x => x.Email == model.Email)).FirstOrDefault();
+        //    if (user == null)
+        //    {
+        //        return "If an account exists with this email address, you will receive a password reset link shortly.";
+        //    }
+
+        //    var token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+        //    user.PasswordResetToken = token;
+        //    user.PasswordResetTokenExpiry = DateTime.UtcNow.AddMinutes(15);
+
+        //    _unitOfWork.Users.Update(user);
+
+        //    await _unitOfWork.SaveAsync();
+        //    return "Password reset token generated.";
+        //}
         public async Task<string> ForgotPassword(ForgotPasswordRequestDto model)
         {
             var user = (await _unitOfWork.Users.FindAsync(x => x.Email == model.Email)).FirstOrDefault();
+
             if (user == null)
             {
-                return "If an account exists with this email address, you will receive a password reset link shortly.";
+                return "If an account exists with this email address, " + "you will receive a password reset link shortly.";
             }
 
-            var token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+            var tokenBytes = RandomNumberGenerator.GetBytes(32);
+            var token = Convert.ToBase64String(tokenBytes).Replace("+", "-").Replace("/", "_").Replace("=", "");
             user.PasswordResetToken = token;
             user.PasswordResetTokenExpiry = DateTime.UtcNow.AddMinutes(15);
-
             _unitOfWork.Users.Update(user);
-
             await _unitOfWork.SaveAsync();
-            return "Password reset token generated.";
-        }
 
-        public async Task<string> RestPassword(ResetPasswordRequestDto request)
+            var webBaseUrl = _configuration["ApplicationUrls:WebBaseUrl"];
+            var resetLink = $"{webBaseUrl}/Account/ResetPassword" + $"?email={Uri.EscapeDataString(user.Email)}" + $"&token={Uri.EscapeDataString(token)}";
+
+            // Send reset email
+            await _emailService.SendPasswordResetEmailAsync(user.Email, resetLink);
+            return "If an account exists with this email address, " + "you will receive a password reset link shortly.";
+        }
+        public async Task<string> ResetPassword(ResetPasswordRequestDto request)
         {
             var user = (await _unitOfWork.Users.FindAsync(x => x.Email == request.Email)).FirstOrDefault();
 

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Notes.Core.Common;
 using Notes.Core.Dtos.RequestDtos;
 using Notes.Core.Dtos.ResponseDtos;
@@ -57,5 +58,12 @@ namespace Note.API.Controllers
             });
         }
 
+        [HttpPost("reset-password")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ResetPassword(ResetPasswordRequestDto request)
+        {
+            var result = await _authService.ResetPassword(request);
+            return Ok(new { message = result });
+        }
     }
 }

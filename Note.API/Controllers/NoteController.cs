@@ -50,10 +50,10 @@ namespace Note.API.Controllers
 
         [Route("update/{id}")]
         [HttpPut]
-        public async Task<IActionResult> Update(int noteId, NoteRequest model)
+        public async Task<IActionResult> Update(int id, NoteRequest model)
         {
             var userId = CurrentUser.GetUserId(User);
-            await _noteService.UpdateNote(userId, noteId, model);
+            await _noteService.UpdateNote(userId, id, model);
             return Ok(new ApiResponse<string>
             {
                 Success = true,
@@ -64,15 +64,29 @@ namespace Note.API.Controllers
 
         [Route("delete/{id}")]
         [HttpDelete]
-        public async Task<IActionResult> Delete(int noteId)
+        public async Task<IActionResult> Delete(int id)
         {
             var userId = CurrentUser.GetUserId(User);
-            await _noteService.DeleteAsync(noteId, userId);
+            await _noteService.DeleteAsync(userId, id);
             return Ok(new ApiResponse<string>
             {
                 Success = true,
                 Message = "Note deleted successfully.",
                 Data = "Deleted"
+            });
+        }
+
+        [HttpGet]
+        [Route("{id}")]
+        public async Task<IActionResult> GetById(int id)
+        {
+            var userId = CurrentUser.GetUserId(User);
+            var result = await _noteService.GetNoteByIdAsync(id, userId);
+            return Ok(new ApiResponse<NoteResponseDto>
+            {
+                Success = true,
+                Message = "Note retrieved successfully.",
+                Data = result
             });
         }
     }

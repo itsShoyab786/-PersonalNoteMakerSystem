@@ -1,5 +1,6 @@
 ﻿using MailKit.Net.Smtp;
 using MailKit.Security;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using MimeKit;
 using Notes.Core.Configuration;
@@ -10,10 +11,12 @@ namespace Notes.Infrastructure.Email
     public class EmailService : IEmailService
     {
         private readonly EmailSettings _settings;
+        private readonly IConfiguration _configuration;
 
-        public EmailService(IOptions<EmailSettings> options)
+        public EmailService(IOptions<EmailSettings> options, IConfiguration configuration)
         {
             _settings = options.Value;
+            _configuration = configuration;
         }
 
         public async Task SendEmailAsync(string email, string subject, string body)
@@ -47,5 +50,55 @@ namespace Notes.Infrastructure.Email
 
             await SendEmailAsync(email, subject, body);
         }
+
+        public async Task SendPasswordResetEmailAsync(string email, string resetLink)
+        {
+            var message = new MimeMessage();
+            message.From.Add(MailboxAddress.Parse(_configuration["EmailSettings:FromEmail"]));
+            message.To.Add(MailboxAddress.Parse(email));
+            message.Subject = "Reset Your Password";
+            message.Body = new TextPart("html")
+            {
+                Text = $"""
+                    <html>
+                    <body>
+
+                    <h2>Password Reset</h2>
+                    <p>
+                        We received a request to reset your password.
+                    </p>
+                    <p>
+                        Click the button below to reset your password.
+                    </p>
+                    <p>
+                        <a href="{resetLink}"
+                           style="
+                           background-color:#007bff;
+                           color:white;
+                           padding:12px 20px;
+                           text-decoration:none;
+                           border-radius:5px;">
+                           Reset Password
+                        </a>
+                    </p>
+                    <p>
+                        This link will expire in 15 minutes.
+                    </p>
+                    <p>
+                        If you did not request a password reset,
+                        you can safely ignore this email.
+                    </p>
+                    </body>
+                    </html>
+                    """
+            };
+
+            using var smtp = new SmtpClient();
+            await smtp.ConnectAsync(_configuration["EmailSettings:SmtpServer"], int.Parse(_configuration["EmailSettings:Port"]!), SecureSocketOptions.StartTls);
+            await smtp.AuthenticateAsync(_configuration["EmailSettings:Username"], _configuration["EmailSettings:Password"]);
+            await smtp.SendAsync(message);
+            await smtp.DisconnectAsync(true);
+        }
     }
 }
+

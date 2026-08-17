@@ -40,10 +40,17 @@ namespace Note.Web.Controllers
         {
             if (!ModelState.IsValid)
             {
+                TempData["Error"] = "Please enter valid login details.";
                 return View(model);
             }
 
-            var result = await _api.PostAsync<LoginResponse>("auth/login", model, requiresAuth: false);
+            var result = await _api.PostAsync<ApiResponse<LoginResponse>>("auth/login", model, requiresAuth: false);
+            if (!result.Success)
+            {
+                TempData["Error"] = result.Message ?? "Invalid email or password.";
+                return View(model);
+            }
+            TempData["Success"] = "OTP sent successfully.";
             return RedirectToAction("VerifyOtp", new { email = model.Email });
         }
 
@@ -59,7 +66,7 @@ namespace Note.Web.Controllers
         {
             var model = new OtpViewModel
             {
-                Email = "mujahidmohammad730@gmail.com"
+                Email = email
             };
 
             return View(model);
@@ -74,7 +81,12 @@ namespace Note.Web.Controllers
                 return View(model);
             }
             var result = await _api.PostAsync<LoginResponse>("auth/verify-otp", model, requiresAuth: false);
-            HttpContext.Session.SetString("Token", result!.Token);
+            if (!result.Success)
+            {
+                TempData["Error"] = result.Message;
+                return View(model);
+            }
+            HttpContext.Session.SetString("Token", result?.Data?.Token);
             return RedirectToAction("Index", "Notes");
         }
 
@@ -85,6 +97,7 @@ namespace Note.Web.Controllers
         }
 
         [HttpPost]
+        [AllowAnonymous]
         public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
         {
             if (!ModelState.IsValid)
@@ -92,13 +105,14 @@ namespace Note.Web.Controllers
                 return View(model);
             }
 
-            var result = await _api.PostAsync<ApiResponse<object>>("account/forgot-password", model);
+            var result = await _api.PostAsync<ApiResponse<object>>("auth/forgot-password", model, requiresAuth: false);
             TempData["Success"] = "If the email exists, a password reset link has been sent.";
 
             return RedirectToAction("Login");
         }
 
         [HttpGet]
+        [AllowAnonymous]
         public IActionResult ResetPassword(string email, string token)
         {
             var model = new ResetPasswordViewModel
@@ -110,6 +124,7 @@ namespace Note.Web.Controllers
         }
 
         [HttpPost]
+        [AllowAnonymous]
         public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
         {
             if (!ModelState.IsValid)
@@ -117,7 +132,7 @@ namespace Note.Web.Controllers
                 return View(model);
             }
 
-            var result = await _api.PostAsync<ApiResponse<object>>("account/reset-password", model);
+            var result = await _api.PostAsync<ApiResponse<object>>("auth/reset-password", model);
             TempData["Success"] = "Your password has been reset successfully.";
             return RedirectToAction("Login");
         }
