@@ -26,13 +26,16 @@ namespace Note.API.Services
             _configuration = configuration;
         }
 
-        public async Task<UserResponseDto> Register(RegisterRequest model)
+        public async Task<ApiResponse<UserResponseDto>> Register(RegisterRequest model)
         {
+            var apiResponse = new ApiResponse<UserResponseDto>();
             var existingUser = (await _unitOfWork.Users.GetAllAsync()).FirstOrDefault(x => x.Email == model.Email);
 
             if (existingUser != null)
             {
-                throw new Exception("Email already exists");
+                apiResponse.Success = false;
+                apiResponse.Message = "Email already exist.";
+                return apiResponse;
             }
 
             var user = _mapper.Map<User>(model);
@@ -40,7 +43,11 @@ namespace Note.API.Services
 
             await _unitOfWork.Users.AddAsync(user);
             await _unitOfWork.SaveAsync();
-            return _mapper.Map<UserResponseDto>(user);
+            apiResponse.Data = _mapper.Map<UserResponseDto>(user);
+
+            apiResponse.Success = true;
+            apiResponse.Message = "Registration successful.";
+            return apiResponse;
         }
 
         public async Task<ApiResponse<LoginResponse>> LoginAsync(LoginRequest model)

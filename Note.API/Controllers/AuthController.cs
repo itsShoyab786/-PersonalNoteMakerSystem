@@ -24,9 +24,9 @@ namespace Note.API.Controllers
             var result = await _authService.Register(model);
             return Ok(new ApiResponse<UserResponseDto>
             {
-                Success = true,
-                Message = "Registration successful",
-                Data = result
+                Success = result.Success,
+                Message = result.Message,
+                Data = result.Data
             });
         }
 

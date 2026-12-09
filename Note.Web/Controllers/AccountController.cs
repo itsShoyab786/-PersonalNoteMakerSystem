@@ -23,7 +23,13 @@ namespace Note.Web.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> Register(RegisterViewModel model)
         {
-            await _api.PostAsync<object>("auth/register", model, requiresAuth: false);
+           var response =  await _api.PostAsync<object>("auth/register", model, requiresAuth: false);
+
+            if (!response.Success)
+            {
+                ViewBag.ErrorMessage = response.Message;
+                return View(model);
+            }
             return RedirectToAction("Login");
 
         }
