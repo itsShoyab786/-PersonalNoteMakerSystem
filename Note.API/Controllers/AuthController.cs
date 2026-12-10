@@ -34,7 +34,12 @@ namespace Note.API.Controllers
         public async Task<IActionResult> Login(LoginRequest model)
         {
             var response = await _authService.LoginAsync(model);
-            return Ok(response);
+            return Ok(new ApiResponse<UserResponseDto>
+            {
+                Success = response.Success,
+                Message = response.Message,
+                Data = null
+            });
         }
         [HttpPost("verify-otp")]
         public async Task<IActionResult> VerifyOtp(VerifyOtpRequest model)

@@ -4,6 +4,22 @@
     ViewData["Title"] = "Verify OTP";
 }
 
+@{
+    string MaskEmail(string email)
+    {
+        if (string.IsNullOrWhiteSpace(email) || !email.Contains("@"))
+            return email;
+
+        var parts = email.Split('@');
+        var username = parts[0];
+        var domain = parts[1];
+
+        if (username.Length <= 2)
+            return username[0] + "****@" + domain;
+
+        return username.Substring(0, 2) + "****@" + domain;
+    }
+}
 <style>
     body {
         background: #f4f7fb;
@@ -111,7 +127,7 @@
             We've sent a 6-digit verification code to
             <br />
             <strong class="email-text">
-                @Model.Email
+                @MaskEmail(Model.Email)
             </strong>
         </p>
 

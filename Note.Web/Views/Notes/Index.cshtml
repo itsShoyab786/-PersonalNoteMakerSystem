@@ -180,6 +180,42 @@
     .confirm-delete-btn {
         box-shadow: 0 4px 10px rgba(220, 53, 69, 0.25);
     }
+
+    .search-box {
+        width: 250px;
+    }
+
+        .search-box input {
+            border-radius: 10px;
+            padding: 11px 14px;
+            border: 1px solid #dee2e6;
+        }
+
+            .search-box input:focus {
+                border-color: #198754;
+                box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.12);
+            }
+
+    .no-search-results {
+        display: none;
+        background: white;
+        border-radius: 14px;
+        padding: 40px 20px;
+        text-align: center;
+        margin-top: 20px;
+    }
+
+    @@media (max-width: 768px) {
+        .notes-header > div:last-child {
+            width: 100%;
+            flex-direction: column;
+            align-items: stretch !important;
+        }
+
+        .search-box {
+            width: 100%;
+        }
+    }
 </style>
 
 <div class="notes-page">
@@ -200,7 +236,7 @@
         }
 
         <!-- Header -->
-        <div class="notes-header">
+        @* <div class="notes-header">
 
             <div>
                 <div class="d-flex align-items-center gap-3">
@@ -223,6 +259,43 @@
                 </a>
             }
 
+        </div> *@
+
+        <div class="notes-header">
+
+            <div>
+                <div class="d-flex align-items-center gap-3">
+                    <h1 class="notes-title">My Notes</h1>
+
+                    <span class="notes-count">
+                        @(Model?.Count ?? 0) Notes
+                    </span>
+                </div>
+
+                <p class="notes-subtitle">
+                    Manage your thoughts, ideas and important information.
+                </p>
+            </div>
+
+            <div class="d-flex gap-2 align-items-center">
+
+                @if (Model != null && Model.Any())
+                {
+                    <div class="search-box">
+                        <input type="text"
+                               id="searchNotes"
+                               class="form-control"
+                               placeholder="🔍 Search by title..." />
+                    </div>
+                }
+
+                <a asp-action="Create"
+                   class="btn btn-success create-btn">
+                    + Create Note
+                </a>
+
+            </div>
+
         </div>
 
 
@@ -233,14 +306,19 @@
 
                 @foreach (var item in Model)
                 {
-                    <div class="col-lg-4 col-md-6">
+                    @* <div class="col-lg-4 col-md-6"> *@
+                    <div class="col-lg-4 col-md-6 note-item">
 
                         <div class="notes-card">
 
                             <!-- Title -->
                             <div class="note-card-header">
 
-                                <h5 class="note-title">
+                                @* <h5 class="note-title">
+                                    @item.Title
+                                </h5> *@
+
+                                <h5 class="note-title note-search-title">
                                     @item.Title
                                 </h5>
 
@@ -287,6 +365,19 @@
                             </div>
 
                         </div>
+
+                    </div>
+
+                    <div id="noSearchResults" class="no-search-results">
+
+                        <div class="empty-icon">🔍</div>
+
+                        <h4>No Matching Notes Found</h4>
+
+                        <p>
+                            No notes found with this title.
+                            Try searching with another keyword.
+                        </p>
 
                     </div>
                 }
@@ -390,4 +481,31 @@
             deleteForm.submit();
         }
     }
+
+        // Search notes by title
+    document.getElementById("searchNotes")?.addEventListener("input", function () {
+
+        var searchValue = this.value.toLowerCase().trim();
+
+        var noteItems = document.querySelectorAll(".note-item");
+
+        var visibleCount = 0;
+
+        noteItems.forEach(function (item) {
+
+            var title = item.querySelector(".note-search-title")
+                             .textContent.toLowerCase().trim();
+
+            if (title.includes(searchValue)) {
+                item.style.display = "";
+                visibleCount++;
+            }
+            else {
+                item.style.display = "none";
+            }
+        });
+
+        var noResults = document.getElementById("noSearchResults");
+        noResults.style.display = visibleCount === 0 ? "block" : "none";
+    });
 </script>
