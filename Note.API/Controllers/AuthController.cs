@@ -21,7 +21,7 @@ namespace Note.API.Controllers
         [HttpPost("register")]
         public async Task<IActionResult> Register(RegisterRequest model)
         {
-            var result = await _authService.Register(model);
+            var result = await _authService.Register(model);//register api
             return Ok(new ApiResponse<UserResponseDto>
             {
                 Success = result.Success,
